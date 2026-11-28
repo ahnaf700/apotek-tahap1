@@ -32,3 +32,34 @@ begin
 end $$;
 
 grant execute on all functions in schema t to public;
+
+-- Meniru identitas pemanggil seperti yang dilakukan PostgREST/Supabase.
+create or replace function t.login(uid uuid) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claim.sub', uid::text, true);
+  perform set_config('request.jwt.claim.role', 'authenticated', true);
+  perform set_config('role', 'authenticated', true);
+end $$;
+
+create or replace function t.login_service() returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform set_config('request.jwt.claim.role', 'service_role', true);
+  perform set_config('role', 'service_role', true);
+end $$;
+
+create or replace function t.login_anon() returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform set_config('request.jwt.claim.role', 'anon', true);
+  perform set_config('role', 'anon', true);
+end $$;
+
+create or replace function t.logout() returns void language plpgsql as $$
+begin
+  perform set_config('role', 'none', true);
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform set_config('request.jwt.claim.role', '', true);
+end $$;
+
+grant execute on all functions in schema t to public;
