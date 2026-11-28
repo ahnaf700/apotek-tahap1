@@ -1,0 +1,10 @@
+# Konfigurasi Supabase lokal. Pendaftaran mandiri dimatikan di Tahap 1:
+# akun staf dibuat admin lewat server (lihat Task 9).
+project_id = "apotek"
+
+[auth]
+enable_signup = false
+
+[auth.email]
+enable_signup = false
+enable_confirmations = false
