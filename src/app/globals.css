@@ -1,0 +1,11 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 0; line-height: 1.5; }
+main { max-width: 56rem; margin: 0 auto; padding: 1.5rem; }
+.login { max-width: 22rem; margin-top: 12vh; }
+.login-form { display: grid; gap: 1rem; }
+.login-form label { display: grid; gap: .25rem; font-weight: 600; }
+.login-form input { padding: .6rem; font: inherit; }
+.login-form button { padding: .7rem; font: inherit; font-weight: 600; cursor: pointer; }
+.login-error { color: #b00020; margin: 0; }
+nav.admin-nav { display: flex; gap: 1rem; flex-wrap: wrap; padding: .75rem 1.5rem; border-bottom: 1px solid #8884; align-items: center; }
+nav.admin-nav form { margin-left: auto; }
