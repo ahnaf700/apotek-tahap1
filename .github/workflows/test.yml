@@ -1,0 +1,22 @@
+name: test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: pip install pgserver
+      - run: python3 supabase/tests/run.py
+      - name: Tes konkurensi
+        run: |
+          python3 supabase/tests/run.py --serve > serve.log 2>&1 &
+          for i in $(seq 1 30); do grep -q DATABASE_URL serve.log && break; sleep 1; done
+          export DATABASE_URL="$(grep DATABASE_URL serve.log | cut -d= -f2-)"
+          npm run test:integration
