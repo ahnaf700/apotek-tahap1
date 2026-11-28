@@ -142,3 +142,46 @@ revoke all on function consume_fefo(uuid, int, text, text, uuid) from public, an
 grant execute on function receive_stock(uuid, text, date, int, numeric) to authenticated, service_role;
 grant execute on function adjust_stock(uuid, int, text, text) to authenticated, service_role;
 grant execute on function consume_fefo(uuid, int, text, text, uuid) to authenticated, service_role;
+
+-- Peringatan kedaluwarsa. SECURITY INVOKER: RLS berlaku, jadi hanya staf yang melihat hasilnya.
+-- Hanya batch yang masih punya stok; tanggal dihitung zona Asia/Jakarta.
+create or replace function batches_expiring(p_days int)
+returns table (batch_id uuid, medicine_id uuid, medicine_name text, batch_number text,
+               expiry_date date, days_left int, stock_qty int)
+language plpgsql stable security invoker set search_path = public, pg_temp as $$
+declare
+  v_today date := (now() at time zone 'Asia/Jakarta')::date;
+begin
+  if p_days is null or p_days < 0 then raise exception 'INVALID_DAYS'; end if;
+  return query
+    select mb.id, mb.medicine_id, m.name::text, mb.batch_number::text, mb.expiry_date,
+           (mb.expiry_date - v_today)::int, mb.stock_qty
+      from medicine_batches mb
+      join medicines m on m.id = mb.medicine_id
+     where mb.stock_qty > 0
+       and mb.expiry_date >= v_today
+       and mb.expiry_date <= v_today + p_days
+     order by mb.expiry_date, m.name;
+end $$;
+
+create or replace function batches_expired()
+returns table (batch_id uuid, medicine_id uuid, medicine_name text, batch_number text,
+               expiry_date date, days_left int, stock_qty int)
+language plpgsql stable security invoker set search_path = public, pg_temp as $$
+declare
+  v_today date := (now() at time zone 'Asia/Jakarta')::date;
+begin
+  return query
+    select mb.id, mb.medicine_id, m.name::text, mb.batch_number::text, mb.expiry_date,
+           (mb.expiry_date - v_today)::int, mb.stock_qty
+      from medicine_batches mb
+      join medicines m on m.id = mb.medicine_id
+     where mb.stock_qty > 0
+       and mb.expiry_date < v_today
+     order by mb.expiry_date, m.name;
+end $$;
+
+revoke all on function batches_expiring(int) from public, anon;
+revoke all on function batches_expired() from public, anon;
+grant execute on function batches_expiring(int) to authenticated, service_role;
+grant execute on function batches_expired() to authenticated, service_role;

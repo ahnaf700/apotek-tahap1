@@ -11,6 +11,7 @@ const BY_CODE: ReadonlyArray<readonly [string, string]> = [
   ["INVALID_REASON", "Alasan tidak valid."],
   ["INVALID_BATCH", "Nomor batch wajib diisi."],
   ["INVALID_EXPIRY", "Tanggal kedaluwarsa wajib diisi."],
+  ["INVALID_DAYS", "Jumlah hari tidak valid."],
   ["FORBIDDEN", "Anda tidak berhak melakukan tindakan ini."],
   ["BASE_UNIT_LOCKED", "Satuan dasar tidak bisa diganti setelah obat memiliki batch."],
   ["DEFAULT_UNIT_REQUIRED", "Harus ada tepat satu satuan default."],

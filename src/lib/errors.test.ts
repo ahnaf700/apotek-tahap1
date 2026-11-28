@@ -9,6 +9,7 @@ describe("translateDbError", () => {
     ["BELOW_RESERVED", "Stok tidak boleh di bawah jumlah yang sedang ditahan"],
     ["NOTE_REQUIRED", "Catatan wajib diisi"],
     ["FORBIDDEN", "Anda tidak berhak melakukan tindakan ini"],
+    ["INVALID_DAYS", "Jumlah hari tidak valid"],
     ["BASE_UNIT_LOCKED", "Satuan dasar tidak bisa diganti setelah obat memiliki batch"],
   ])("menerjemahkan %s", (code, text) => {
     expect(translateDbError(code)).toContain(text);
