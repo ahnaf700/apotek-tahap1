@@ -6,6 +6,7 @@ const item = {
   batchNumber: "BATCH-1",
   expiryDate: "2027-12-31",
   qty: 2,
+  unitName: "strip",
   unitFactor: 10,
   costPrice: 1250,
 };

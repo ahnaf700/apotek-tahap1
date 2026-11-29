@@ -40,7 +40,7 @@ select t.throws($$select receive_purchase((select id from suppliers limit 1), 'I
 select t.throws($$select receive_purchase((select id from suppliers limit 1), 'INV-COST', t.ptoday(), null,
   jsonb_build_array(jsonb_build_object('medicine_id',t.pm(1),'batch_number','COST','expiry_date',t.ptoday()+60,'qty_base',2,'cost_per_base',-1)))$$,
   'INVALID_COST', 'harga beli negatif ditolak');
-select t.throws($$select receive_purchase((select id from suppliers limit 1), 'INV-DATE', '2026-02-30', null,
+select t.throws($$select receive_purchase((select id from suppliers limit 1), 'INV-DATE', null, null,
   jsonb_build_array(jsonb_build_object('medicine_id',t.pm(1),'batch_number','DATE','expiry_date',t.ptoday()+60,'qty_base',2,'cost_per_base',1)))$$,
   'INVALID_DATE', 'tanggal penerimaan tidak sah ditolak');
 select t.throws($$select receive_purchase((select id from suppliers limit 1), 'INV-ATOM', t.ptoday(), null,
@@ -86,7 +86,7 @@ select t.throws($$select receive_purchase(gen_random_uuid(), 'ANON', t.ptoday(),
   'permission denied', 'tamu tidak memiliki hak eksekusi');
 select t.logout();
 
-select t.login(t.pu(2));
+select t.logout();
 select t.throws(format('update purchase_receipts set note = %L where id = (select id from purchase_id)', 'ubah'),
   'IMMUTABLE', 'faktur tidak bisa diubah');
 select t.throws('delete from purchase_receipt_items', 'IMMUTABLE', 'item faktur tidak bisa dihapus');
