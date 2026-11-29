@@ -19,8 +19,11 @@ insert into medicines (id, name, classification, base_unit) values (t.m(1), 'Oba
 insert into medicine_units (medicine_id, unit_name, factor_to_base, price, is_default)
   values (t.m(1), 'tablet', 1, 1000, true), (t.m(1), 'strip', 10, 9000, false);
 select t.login_service();
-select receive_stock(t.m(1), 'A', current_date + 30, 10, 100);
+select receive_stock(t.m(1), 'A', (now() at time zone 'Asia/Jakarta')::date + 30, 10, 100);
 select t.logout();
+
+create temp table nm (id uuid);
+grant all on nm to public;
 
 ----------------------------------------------------------------- RLS aktif di semua tabel
 select t.ok(not exists (
@@ -61,11 +64,12 @@ select t.eq((select role from profiles where id = t.u(4)), 'patient', 'pasien ti
 select t.login(t.u(3));
 select t.eq((select count(*) from medicines)::int, 1, 'kasir bisa membaca medicines');
 select t.eq((select count(*) from medicine_batches)::int, 1, 'kasir bisa membaca batch');
-select t.eq((select count(*) from profiles)::int, 5, 'staf bisa membaca semua profil');
+select t.eq((select count(*) from profiles)::int, 1, 'kasir hanya melihat profilnya sendiri (#7)');
+select t.eq((select count(*) from profiles where id <> t.u(3))::int, 0, 'kasir tidak melihat nomor HP orang lain (#7)');
 select t.throws($$insert into medicines (name, classification, base_unit) values ('Gelap', 'free', 'tablet')$$,
-  'row-level security', 'kasir tidak bisa menambah obat');
+  'permission denied', 'kasir tidak bisa menambah obat langsung');
 select t.throws($$insert into medicine_batches (medicine_id, batch_number, expiry_date, stock_qty)
-  values (t.m(1), 'Z', current_date + 5, 99)$$, 'permission denied', 'kasir tidak bisa menulis batch langsung');
+  values (t.m(1), 'Z', (now() at time zone 'Asia/Jakarta')::date + 5, 99)$$, 'permission denied', 'kasir tidak bisa menulis batch langsung');
 select t.throws($$insert into stock_movements (batch_id, medicine_id, delta, reason)
   select id, medicine_id, 5, 'receive' from medicine_batches limit 1$$, 'permission denied', 'kasir tidak bisa menulis buku besar langsung');
 select t.eq((select count(*) from audit_logs)::int, 0, 'kasir tidak membaca audit');
@@ -73,8 +77,11 @@ select t.logout();
 
 ----------------------------------------------------------------- apoteker
 select t.login(t.u(2));
-update medicine_units set price = 1500 where medicine_id = t.m(1) and unit_name = 'strip';
-insert into medicines (id, name, classification, base_unit) values (t.m(2), 'Obat Baru', 'free', 'botol');
+select t.eq((select count(*) from profiles)::int, 5, 'apoteker melihat semua profil');
+select save_medicine(t.m(1), null, 'Obat Uji', null, 'free', 'tablet', null,
+  '[{"unit_name":"tablet","factor_to_base":1,"price":1000,"is_default":true},{"unit_name":"strip","factor_to_base":10,"price":1500,"is_default":false}]'::jsonb);
+insert into nm select save_medicine(null, null, 'Obat Baru', null, 'free', 'botol', null,
+  '[{"unit_name":"botol","factor_to_base":1,"price":5000,"is_default":true}]'::jsonb);
 update profiles set role = 'admin' where id = t.u(2);
 select t.eq((select count(*) from audit_logs)::int, 0, 'apoteker tidak membaca audit');
 select t.logout();
@@ -94,7 +101,7 @@ select t.eq((select count(*) from audit_logs where entity_type = 'medicine_units
 select t.eq((select (before ->> 'price')::numeric from audit_logs where entity_type = 'medicine_units' and action = 'UPDATE'), 9000.00, 'audit menyimpan harga lama');
 select t.eq((select (after ->> 'price')::numeric from audit_logs where entity_type = 'medicine_units' and action = 'UPDATE'), 1500.00, 'audit menyimpan harga baru');
 select t.eq((select actor_id from audit_logs where entity_type = 'medicine_units' and action = 'UPDATE'), t.u(2), 'audit mencatat pelaku (apoteker)');
-select t.eq((select count(*) from audit_logs where entity_type = 'medicines' and action = 'INSERT' and entity_id = t.m(2))::int, 1, 'obat baru tercatat di audit');
+select t.eq((select count(*) from audit_logs where entity_type = 'medicines' and action = 'INSERT' and entity_id = (select id from nm))::int, 1, 'obat baru tercatat di audit');
 select t.eq((select actor_id from audit_logs where entity_type = 'profiles' and action = 'UPDATE' and entity_id = t.u(3)), t.u(1), 'perubahan peran dicatat dengan pelaku admin');
 select t.eq((select (before ->> 'role') || '>' || (after ->> 'role') from audit_logs where entity_type = 'profiles' and entity_id = t.u(3) and action = 'UPDATE'), 'cashier>pharmacist', 'audit peran menyimpan nilai lama dan baru');
 
@@ -109,5 +116,37 @@ select t.throws('delete from stock_movements', 'IMMUTABLE', 'service_role tidak 
 select t.throws('update stock_movements set delta = 99', 'IMMUTABLE', 'service_role tidak bisa mengubah buku besar');
 select t.logout();
 select t.throws('delete from audit_logs', 'IMMUTABLE', 'pemilik tabel pun tidak bisa menghapus audit');
+
+----------------------------------------------------------------- temuan peninjau #2 #6 #7 #9
+-- #9: apoteker tidak bisa menulis tabel obat/satuan langsung (hanya lewat fungsi yang menjaga invarian)
+select t.login(t.u(2));
+select t.throws($$update medicines set base_unit = 'x' where id = t.m(1)$$, 'permission denied', 'apoteker tidak bisa mengganti satuan dasar langsung (#9)');
+select t.throws($$insert into medicines (name, classification, base_unit) values ('Langsung', 'free', 'tablet')$$, 'permission denied', 'apoteker tidak bisa menambah obat langsung (#9)');
+select t.throws($$update medicine_units set factor_to_base = 99 where medicine_id = t.m(1)$$, 'permission denied', 'apoteker tidak bisa mengubah faktor satuan langsung (#9)');
+select t.throws($$insert into medicine_units (medicine_id, unit_name, factor_to_base, price, is_default) values (t.m(1), 'box', 5, 1, false)$$, 'permission denied', 'apoteker tidak bisa menambah satuan langsung (#9)');
+select t.logout();
+select t.eq((select base_unit from medicines where id = t.m(1)), 'tablet', 'satuan dasar utuh');
+
+-- #6: TRUNCATE juga dijaga
+select t.throws('truncate stock_movements cascade', 'IMMUTABLE', 'TRUNCATE buku besar ditolak (#6)');
+select t.throws('truncate audit_logs', 'IMMUTABLE', 'TRUNCATE audit ditolak (#6)');
+
+-- #5/#2: format nomor HP di database dan pembuatan profil atas nama admin
+select t.throws($$insert into profiles (id, name, phone_number, role) values (gen_random_uuid(), 'X', '+62081234567890', 'cashier')$$, 'phone_format', 'nomor HP dengan 0 setelah kode negara ditolak database');
+select t.throws($$insert into profiles (id, name, phone_number, role) values (gen_random_uuid(), 'X', '081234567890', 'cashier')$$, 'phone_format', 'nomor HP tanpa +62 ditolak database');
+
+insert into auth.users (id, email) values (t.u(7), 'u7@x.invalid');
+select t.login(t.u(1));
+insert into profiles (id, name, phone_number, role) values (t.u(7), 'Staf Baru', '+628110000007', 'cashier');
+select t.logout();
+select t.eq((select actor_id from audit_logs where entity_type = 'profiles' and action = 'INSERT' and entity_id = t.u(7)), t.u(1),
+  'pembuatan profil oleh admin tercatat dengan pelaku admin (#2)');
+
+insert into auth.users (id, email) values (t.u(8), 'u8@x.invalid');
+select t.login(t.u(2));
+select t.throws($$insert into profiles (id, name, phone_number, role) values (t.u(8), 'Gelap', '+628110000008', 'admin')$$, 'row-level security', 'apoteker tidak bisa membuat profil');
+select t.login(t.u(3));
+select t.throws($$insert into profiles (id, name, phone_number, role) values (t.u(8), 'Gelap', '+628110000008', 'admin')$$, 'row-level security', 'kasir tidak bisa membuat profil');
+select t.logout();
 
 rollback;

@@ -14,7 +14,7 @@ export const receiveSchema = z.object({
   expiryDate: isoDate,
   qty: z.number().int("Jumlah harus bilangan bulat").positive("Jumlah harus lebih dari 0"),
   unit: z.string().trim().min(1, "Satuan wajib dipilih"),
-  costPrice: z.number().min(0, "Harga beli tidak boleh negatif").max(9_999_999_999),
+  costPrice: z.number().min(0, "Harga beli tidak boleh negatif").max(99_999_999, "Harga beli terlalu besar"),
 });
 export type ReceiveInput = z.input<typeof receiveSchema>;
 

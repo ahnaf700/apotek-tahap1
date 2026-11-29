@@ -2,8 +2,10 @@
 // Jalankan: python3 supabase/tests/run.py --serve  (terminal lain)  lalu  DATABASE_URL=... npm run test:integration
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client } from "pg";
+import { assertSafeTestDatabase } from "../lib/db-guard";
 
 const url = process.env.DATABASE_URL;
+if (url) assertSafeTestDatabase(url); // menolak database jarak jauh (buku besar kekal)
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function connect(): Promise<Client> {

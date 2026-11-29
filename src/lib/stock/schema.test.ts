@@ -27,6 +27,10 @@ describe("receiveSchema", () => {
   it.each(["31-12-2027", "2027-13-45", "2027-02-30", ""])("menolak tanggal %s", (expiryDate) => {
     expect(receiveSchema.safeParse({ ...receive, expiryDate }).success).toBe(false);
   });
+  it("harga beli mengikuti batas kolom database (numeric(12,4) per satuan dasar)", () => {
+    expect(receiveSchema.safeParse({ ...receive, costPrice: 99_999_999 }).success).toBe(true);
+    expect(receiveSchema.safeParse({ ...receive, costPrice: 100_000_000 }).success).toBe(false);
+  });
   it("menolak nomor batch kosong", () => {
     expect(receiveSchema.safeParse({ ...receive, batchNumber: "  " }).success).toBe(false);
   });

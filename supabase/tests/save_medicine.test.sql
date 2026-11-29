@@ -65,13 +65,54 @@ select t.eq((select count(*) from medicines where name in ('Tanpa Default', 'Dua
 
 ----------------------------------------------------------------- satuan dasar terkunci setelah ada batch
 select t.login_service();
-select receive_stock((select id from made), 'B1', current_date + 90, 20, 100);
+select receive_stock((select id from made), 'B1', (now() at time zone 'Asia/Jakarta')::date + 90, 20, 100);
 select t.login(t.u(2));
 select t.throws($$select save_medicine((select id from made), 'SKU-9', 'Amoxicillin', 'Amoxicillin', 'hard', 'strip', null,
   '[{"unit_name":"strip","factor_to_base":1,"price":19000,"is_default":true}]'::jsonb)$$,
   'BASE_UNIT_LOCKED', 'satuan dasar tidak bisa diganti setelah ada batch');
 select t.logout();
 select t.eq((select base_unit from medicines where id = (select id from made)), 'kapsul', 'satuan dasar tidak berubah');
+
+----------------------------------------------------------------- temuan peninjau #9: invarian satuan di database
+select t.login(t.u(2));
+select t.throws($$select save_medicine(null, null, 'Tanpa Dasar', null, 'free', 'tablet', null,
+  '[{"unit_name":"strip","factor_to_base":10,"price":9,"is_default":true}]'::jsonb)$$,
+  'BASE_UNIT_REQUIRED', 'satuan dasar harus ada dengan faktor 1');
+select t.throws($$select save_medicine(null, null, 'Dasar Salah', null, 'free', 'tablet', null,
+  '[{"unit_name":"tablet","factor_to_base":2,"price":9,"is_default":true}]'::jsonb)$$,
+  'BASE_UNIT_REQUIRED', 'satuan dasar berfaktor selain 1 ditolak');
+-- faktor satuan yang sudah dipakai stok terkunci
+select t.throws($$select save_medicine((select id from made), 'SKU-9', 'Amoxicillin', 'Amoxicillin', 'hard', 'kapsul', null,
+  '[{"unit_name":"kapsul","factor_to_base":1,"price":2000,"is_default":false},
+    {"unit_name":"strip","factor_to_base":12,"price":19000,"is_default":true}]'::jsonb)$$,
+  'UNIT_FACTOR_LOCKED', 'faktor satuan terkunci setelah ada batch');
+select t.logout();
+select t.eq((select factor_to_base from medicine_units where medicine_id = (select id from made) and unit_name = 'strip'), 10, 'faktor strip tetap 10');
+
+-- tanpa batch, faktor masih boleh dikoreksi (salah ketik saat membuat obat)
+select t.login(t.u(2));
+create temp table fresh (id uuid);
+grant all on fresh to public;
+insert into fresh select save_medicine(null, null, 'Obat Salah Ketik', null, 'free', 'tablet', null,
+  '[{"unit_name":"tablet","factor_to_base":1,"price":1,"is_default":true},{"unit_name":"strip","factor_to_base":100,"price":9,"is_default":false}]'::jsonb);
+select save_medicine((select id from fresh), null, 'Obat Salah Ketik', null, 'free', 'tablet', null,
+  '[{"unit_name":"tablet","factor_to_base":1,"price":1,"is_default":true},{"unit_name":"strip","factor_to_base":10,"price":9,"is_default":false}]'::jsonb);
+select t.logout();
+select t.eq((select factor_to_base from medicine_units where medicine_id = (select id from fresh) and unit_name = 'strip'), 10, 'faktor bisa dikoreksi selama belum ada batch');
+
+----------------------------------------------------------------- set_medicine_active
+select t.login(t.u(2));
+select set_medicine_active((select id from fresh), false);
+select t.logout();
+select t.eq((select is_active from medicines where id = (select id from fresh)), false, 'apoteker bisa menonaktifkan obat');
+select t.eq((select count(*) from audit_logs where entity_type = 'medicines' and action = 'UPDATE' and entity_id = (select id from fresh) and actor_id = t.u(2))::int, 1, 'penonaktifan tercatat di audit');
+select t.login(t.u(2));
+select t.throws($$select set_medicine_active(gen_random_uuid(), false)$$, 'MEDICINE_NOT_FOUND', 'id obat yang tidak ada dilaporkan');
+select t.login(t.u(3));
+select t.throws($$select set_medicine_active((select id from fresh), true)$$, 'FORBIDDEN', 'kasir tidak boleh menonaktifkan/mengaktifkan obat');
+select t.login_anon();
+select t.throws($$select set_medicine_active((select id from fresh), true)$$, 'permission denied', 'tamu tidak punya hak eksekusi');
+select t.logout();
 
 ----------------------------------------------------------------- peran
 select t.login(t.u(3));

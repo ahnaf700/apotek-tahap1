@@ -1,6 +1,6 @@
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { deactivateStaff } from "./actions";
+import { activateStaff, deactivateStaff } from "./actions";
 import { StaffForm } from "./staff-form";
 
 const ROLE_LABEL: Record<string, string> = { admin: "Admin", pharmacist: "Apoteker", cashier: "Kasir" };
@@ -30,6 +30,9 @@ export default async function StafPage() {
               <td>
                 {s.is_active && s.id !== session.userId && (
                   <form action={deactivateStaff.bind(null, s.id)}><button type="submit">Nonaktifkan</button></form>
+                )}
+                {!s.is_active && (
+                  <form action={activateStaff.bind(null, s.id)}><button type="submit">Aktifkan kembali</button></form>
                 )}
               </td>
             </tr>

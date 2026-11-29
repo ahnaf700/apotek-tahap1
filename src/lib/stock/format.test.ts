@@ -61,3 +61,17 @@ describe("signedStock", () => {
     expect(signedStock(-20, u)).toBe("−2 strip");
   });
 });
+
+describe("formatStock tanpa satuan berfaktor 1 (temuan peninjau #9)", () => {
+  const onlyStrip = [{ name: "strip", factor: 10 }];
+  it("sisa yang tidak habis dibagi tetap tampil, tidak hilang", () => {
+    expect(formatStock(7, onlyStrip, "tablet")).toBe("7 tablet");
+    expect(formatStock(17, onlyStrip, "tablet")).toBe("1 strip 7 tablet");
+  });
+  it("tanpa nama satuan dasar, sisa tetap tampil", () => {
+    expect(formatStock(7, onlyStrip)).toBe("7 satuan dasar");
+  });
+  it("nol memakai satuan dasar bila ada", () => {
+    expect(formatStock(0, onlyStrip, "tablet")).toBe("0 tablet");
+  });
+});

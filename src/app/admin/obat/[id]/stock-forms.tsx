@@ -67,7 +67,7 @@ export function AdjustForm({ batches, baseUnit }: { batches: { id: string; label
       <label>Alasan
         <select name="reason">
           <option value="adjustment">Koreksi stok</option>
-          <option value="writeoff_expired">Buang kedaluwarsa</option>
+          <option value="writeoff_expired">Buang kedaluwarsa (hanya batch yang sudah lewat tanggal)</option>
         </select>
       </label>
       <label>Jumlah ({baseUnit}, negatif = kurangi)<input name="delta" type="number" step={1} required /></label>

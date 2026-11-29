@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createStaffWith, deactivateStaffWith, type StaffStore } from "./create-staff";
+import { createStaffWith, deactivateStaffWith, setStaffActiveWith, type StaffStore } from "./create-staff";
 
 /** Penyimpanan di memori yang meniru batasan Supabase: email auth unik, nomor HP profil unik. */
 function memoryStore() {
@@ -20,10 +20,13 @@ function memoryStore() {
     },
     async deleteAuthUser(id) {
       for (const [email, uid] of authUsers) if (uid === id) authUsers.delete(email);
+      return true;
     },
     async setActive(id, active) {
       const p = profiles.get(id);
-      if (p) p.is_active = active;
+      if (!p) return false;
+      p.is_active = active;
+      return true;
     },
   };
   return { store, authUsers, profiles };
@@ -105,6 +108,39 @@ describe("deactivateStaffWith", () => {
   it("selain admin ditolak", async () => {
     const m = memoryStore();
     const r = await deactivateStaffWith(m.store, "pharmacist", "p-1", "x");
+    expect(r.code).toBe("FORBIDDEN");
+  });
+});
+
+describe("temuan peninjau #3 dan #11", () => {
+  it("jika profil gagal DAN penghapusan akun gagal, admin diberi tahu ada akun yatim", async () => {
+    const m = memoryStore();
+    m.store.insertProfile = async () => ({ error: "OTHER" });
+    m.store.deleteAuthUser = async () => false;
+    const r = await createStaffWith(m.store, "admin", input);
+    expect(r.code).toBe("AKUN_YATIM");
+    expect(r.error).toContain("6281234567890@pengguna.apotek.invalid");
+  });
+
+  it("menonaktifkan id yang tidak ada dilaporkan, bukan diam-diam sukses", async () => {
+    const m = memoryStore();
+    const r = await deactivateStaffWith(m.store, "admin", "admin-1", "tidak-ada");
+    expect(r.code).toBe("STAF_TIDAK_DITEMUKAN");
+  });
+
+  it("staf nonaktif bisa diaktifkan kembali oleh admin", async () => {
+    const m = memoryStore();
+    await createStaffWith(m.store, "admin", input);
+    const id = [...m.profiles.keys()][0];
+    await deactivateStaffWith(m.store, "admin", "admin-1", id);
+    const r = await setStaffActiveWith(m.store, "admin", "admin-1", id, true);
+    expect(r.error).toBeUndefined();
+    expect(m.profiles.get(id)?.is_active).toBe(true);
+  });
+
+  it("selain admin tidak bisa mengaktifkan kembali", async () => {
+    const m = memoryStore();
+    const r = await setStaffActiveWith(m.store, "cashier", "c-1", "x", true);
     expect(r.code).toBe("FORBIDDEN");
   });
 });

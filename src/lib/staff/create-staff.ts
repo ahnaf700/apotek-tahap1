@@ -5,8 +5,10 @@ import { normalizePhone, phoneToAuthEmail } from "../phone";
 export interface StaffStore {
   createAuthUser(email: string, password: string): Promise<{ id: string } | { error: "DUPLICATE" | "OTHER" }>;
   insertProfile(p: { id: string; name: string; phone_number: string; role: string }): Promise<{ error?: "DUPLICATE" | "OTHER" }>;
-  deleteAuthUser(id: string): Promise<void>;
-  setActive(id: string, active: boolean): Promise<void>;
+  /** true bila akun login berhasil dihapus. */
+  deleteAuthUser(id: string): Promise<boolean>;
+  /** true bila profil ditemukan dan diubah. */
+  setActive(id: string, active: boolean): Promise<boolean>;
 }
 
 export type StaffResult = { error?: string; code?: string };
@@ -19,6 +21,7 @@ const MESSAGES: Record<string, string> = {
   PERAN_TIDAK_VALID: "Peran tidak valid.",
   NAMA_WAJIB: "Nama wajib diisi.",
   TIDAK_BISA_NONAKTIFKAN_DIRI: "Anda tidak bisa menonaktifkan akun Anda sendiri.",
+  STAF_TIDAK_DITEMUKAN: "Staf tidak ditemukan.",
   SERVER: "Terjadi kesalahan. Coba lagi atau hubungi admin.",
 };
 const fail = (code: keyof typeof MESSAGES): StaffResult => ({ code, error: MESSAGES[code] });
@@ -50,20 +53,34 @@ export async function createStaffWith(
 
   const profile = await store.insertProfile({ id: created.id, name, phone_number: phone, role: input.role });
   if (profile.error) {
-    await store.deleteAuthUser(created.id); // jangan tinggalkan akun login tanpa profil
+    const cleaned = await store.deleteAuthUser(created.id); // jangan tinggalkan akun login tanpa profil
+    if (!cleaned) {
+      return {
+        code: "AKUN_YATIM",
+        error:
+          `Akun login ${email} sudah terbuat tetapi profilnya gagal disimpan, dan akun itu gagal dibersihkan. ` +
+          "Hapus akun itu di dashboard Supabase (Authentication → Users) sebelum mencoba lagi.",
+      };
+    }
     return profile.error === "DUPLICATE" ? fail("NOMOR_HP_SUDAH_TERDAFTAR") : fail("SERVER");
   }
   return {};
 }
 
-export async function deactivateStaffWith(
+/** Menonaktifkan atau mengaktifkan kembali staf. Akun tidak dihapus: riwayat dan audit tetap utuh. */
+export async function setStaffActiveWith(
   store: StaffStore,
   actor: Role | null,
   actorId: string,
   targetId: string,
+  active: boolean,
 ): Promise<StaffResult> {
   if (actor !== "admin") return fail("FORBIDDEN");
-  if (actorId === targetId) return fail("TIDAK_BISA_NONAKTIFKAN_DIRI");
-  await store.setActive(targetId, false);
-  return {};
+  // Admin yang sedang masuk tidak bisa menonaktifkan dirinya, jadi selalu tersisa minimal satu admin aktif.
+  if (!active && actorId === targetId) return fail("TIDAK_BISA_NONAKTIFKAN_DIRI");
+  const found = await store.setActive(targetId, active);
+  return found ? {} : fail("STAF_TIDAK_DITEMUKAN");
 }
+
+export const deactivateStaffWith = (store: StaffStore, actor: Role | null, actorId: string, targetId: string) =>
+  setStaffActiveWith(store, actor, actorId, targetId, false);

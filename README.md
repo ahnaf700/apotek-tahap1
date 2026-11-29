@@ -23,8 +23,8 @@ Halaman: `/masuk`, `/admin/obat`, `/admin/obat/[id]` (batch, stok masuk, koreksi
 ```bash
 npm install
 pip install pgserver          # Postgres 16 tertanam, hanya untuk tes
-npm test                      # tes TypeScript (78)
-python3 supabase/tests/run.py # tes database (155 pemeriksaan)
+npm test                      # tes TypeScript (108)
+python3 supabase/tests/run.py # tes database (180 pemeriksaan)
 # tes konkurensi (butuh database yang berjalan):
 python3 supabase/tests/run.py --serve &   # mencetak DATABASE_URL
 DATABASE_URL=... npm run test:integration
@@ -34,13 +34,13 @@ DATABASE_URL=... npm run test:integration
 
 - Proyek: `apotek`, ID `rdlzdxdjoukhbpnnqdvi`, wilayah Singapura, paket Free.
 - URL: `https://rdlzdxdjoukhbpnnqdvi.supabase.co`
-- Migrasi `0001`–`0005` sudah diterapkan dan diperiksa di database asli (lihat `docs/SERAH-TERIMA.md`).
+- Migrasi `0001`–`0005` sudah diterapkan dan diperiksa di database asli; `0006` (perbaikan hasil peninjauan) menunggu persetujuan pemilik (lihat `docs/SERAH-TERIMA.md`).
 - Kunci publik (`sb_publishable_…`) boleh dipakai di browser; **kunci service tidak pernah** dibagikan atau ditaruh di repo.
 
 ## Memasang di produksi
 
 1. **Buat proyek Supabase baru khusus apotek** (wilayah Singapura `ap-southeast-1`). Jangan pakai proyek aplikasi lain.
-2. **Terapkan migrasi** `0001` → `0005` berurutan (SQL Editor Supabase atau `supabase db push`).
+2. **Terapkan migrasi** `0001` → `0006` berurutan (SQL Editor Supabase atau `supabase db push`).
 3. **Auth → Providers → Email:** matikan pendaftaran mandiri (*Allow new users to sign up* = off) dan matikan konfirmasi email.
 4. **Variabel lingkungan di Vercel:**
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, dan `SUPABASE_SERVICE_ROLE_KEY`.
@@ -80,5 +80,5 @@ Uji pemulihan sekali sebelum dipakai sungguhan.
 
 - Satuan jual yang sudah disimpan tidak bisa dihapus atau diganti namanya; satuan dasar terkunci setelah obat punya batch.
 - Penjualan lewat kasir (memanggil `consume_fefo`) baru ada di Tahap 2; fungsinya sudah teruji.
-- Buku besar stok dan audit tidak bisa diubah atau dihapus (dijaga pemicu database).
+- Buku besar stok dan audit tidak bisa diubah, dihapus, atau di-TRUNCATE lewat aplikasi atau API (dijaga pemicu database). Orang dengan akses SQL penuh ke database tetap bisa melepas pemicu itu.
 - Penerimaan dari supplier, retur, stok opname, impor Excel, website pasien, resep, dan mode offline belum ada.

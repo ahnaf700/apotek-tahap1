@@ -79,9 +79,9 @@ export default async function ObatDetailPage({ params }: { params: Promise<{ id:
     <main>
       <p><Link href="/admin/obat">← Daftar obat</Link></p>
       <h1>{m.name} {m.is_active ? "" : "(nonaktif)"}</h1>
-      <MedicineForm initial={initial} />
+      <MedicineForm initial={initial} lockFactors={batches.length > 0} />
       <h2>Stok</h2>
-      <p>Tersedia untuk dijual: <strong>{formatStock(totalSellable, unitDefs)}</strong> (urut FEFO: batch paling cepat kedaluwarsa dijual lebih dulu)</p>
+      <p>Tersedia untuk dijual: <strong>{formatStock(totalSellable, unitDefs, m.base_unit)}</strong> (urut FEFO: batch paling cepat kedaluwarsa dijual lebih dulu)</p>
       <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: "1rem" }}>
         <thead><tr><th align="left">Batch</th><th align="left">Kedaluwarsa</th><th align="left">Stok</th><th align="left">Ditahan</th><th align="left">Harga beli / {m.base_unit}</th></tr></thead>
         <tbody>
@@ -89,7 +89,7 @@ export default async function ObatDetailPage({ params }: { params: Promise<{ id:
             <tr key={b.id} style={{ borderTop: "1px solid #8884" }}>
               <td>{b.batch_number}</td>
               <td>{b.expiry_date}{b.expiry_date < today ? " (kedaluwarsa)" : ""}</td>
-              <td>{formatStock(b.stock_qty, unitDefs)}</td>
+              <td>{formatStock(b.stock_qty, unitDefs, m.base_unit)}</td>
               <td>{b.reserved_qty}</td>
               <td>{b.cost_price_per_base ?? "-"}</td>
             </tr>
@@ -105,7 +105,7 @@ export default async function ObatDetailPage({ params }: { params: Promise<{ id:
             <tr key={x.id} style={{ borderTop: "1px solid #8884" }}>
               <td>{when.format(new Date(x.created_at))}</td>
               <td>{x.medicine_batches?.batch_number ?? "-"}</td>
-              <td>{signedStock(x.delta, unitDefs)}</td>
+              <td>{signedStock(x.delta, unitDefs, m.base_unit)}</td>
               <td>{movementReasonLabel(x.reason)}</td>
               <td>{x.note ?? "-"}</td>
               <td>{x.actor_id ? actorNames.get(x.actor_id) ?? "(tidak dikenal)" : "Sistem"}</td>

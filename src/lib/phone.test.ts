@@ -17,3 +17,10 @@ describe("phoneToAuthEmail", () => {
     expect(phoneToAuthEmail("+6281234567890")).toBe("6281234567890@pengguna.apotek.invalid");
   });
 });
+
+describe("normalizePhone: angka 0 setelah kode negara (temuan peninjau #5)", () => {
+  it.each(["+62 0812-3456-7890", "+62 (0)812 3456 7890", "62 0812 3456 7890", "620812 3456 7890"])(
+    "%s menjadi akun yang sama dengan 0812…",
+    (v) => expect(normalizePhone(v)).toBe("+6281234567890"),
+  );
+});

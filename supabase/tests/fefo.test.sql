@@ -156,6 +156,7 @@ select t.throws($$select adjust_stock(t.bid(t.m(9), 'K'), -999, 'adjustment', 'x
 select t.throws($$select adjust_stock(t.bid(t.m(5), 'R'), -1, 'adjustment', 'x')$$, 'BELOW_RESERVED', 'koreksi di bawah stok yang ditahan ditolak');
 select adjust_stock(t.bid(t.m(5), 'R'), 1, 'adjustment', 'tambah');
 select adjust_stock(t.bid(t.m(3), 'E'), -5, 'writeoff_expired', 'dibuang');
+select t.throws($$select adjust_stock(t.bid(t.m(9), 'K'), -1, 'writeoff_expired', 'dibuang')$$, 'BATCH_NOT_EXPIRED', 'buang kedaluwarsa pada batch yang belum kedaluwarsa ditolak (#8)');
 select t.logout();
 select t.eq(t.stock(t.m(5), 'R'), 9, 'koreksi di atas stok yang ditahan berhasil');
 select t.eq(t.stock(t.m(3), 'E'), 0, 'batch kedaluwarsa bisa dihapus dari stok');

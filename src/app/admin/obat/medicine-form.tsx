@@ -18,7 +18,7 @@ export type MedicineFormInitial = {
   units: { unitName: string; factorToBase: number; price: number; isDefault: boolean }[];
 };
 
-export function MedicineForm({ initial }: { initial?: MedicineFormInitial }) {
+export function MedicineForm({ initial, lockFactors = false }: { initial?: MedicineFormInitial; lockFactors?: boolean }) {
   const router = useRouter();
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
@@ -89,14 +89,14 @@ export function MedicineForm({ initial }: { initial?: MedicineFormInitial }) {
         {units.map((u, i) => (
           <div key={i} className="unit-row">
             <input aria-label="Nama satuan" placeholder="strip" value={u.unitName} readOnly={u.saved} onChange={(e) => setUnit(i, { unitName: e.target.value })} />
-            <input aria-label="Isi dalam satuan dasar" type="number" min={1} step={1} value={u.factorToBase} onChange={(e) => setUnit(i, { factorToBase: e.target.value })} />
+            <input aria-label="Isi dalam satuan dasar" type="number" min={1} step={1} value={u.factorToBase} readOnly={u.saved && lockFactors} onChange={(e) => setUnit(i, { factorToBase: e.target.value })} />
             <input aria-label="Harga" type="number" min={0} step="0.01" value={u.price} onChange={(e) => setUnit(i, { price: e.target.value })} />
             <label className="unit-default"><input type="radio" name="default" checked={u.isDefault} onChange={() => setUnits((rows) => rows.map((r, j) => ({ ...r, isDefault: j === i })))} /> Ya</label>
             {!u.saved && units.length > 1 && <button type="button" onClick={() => setUnits((rows) => rows.filter((_, j) => j !== i))}>Hapus</button>}
           </div>
         ))}
         <button type="button" onClick={() => setUnits((rows) => [...rows, { unitName: "", factorToBase: "1", price: "0", isDefault: false, saved: false }])}>+ Satuan</button>
-        <p style={{ fontSize: ".85rem" }}>Satuan yang sudah tersimpan tidak bisa dihapus atau diganti namanya.</p>
+        <p style={{ fontSize: ".85rem" }}>Satuan yang sudah tersimpan tidak bisa dihapus atau diganti namanya.{lockFactors ? " Isi satuan dan satuan dasar terkunci karena obat ini sudah punya batch." : ""}</p>
       </fieldset>
 
       {error && <p role="alert" className="login-error">{error}</p>}

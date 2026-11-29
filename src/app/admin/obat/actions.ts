@@ -39,7 +39,7 @@ export async function saveMedicine(input: MedicineInput): Promise<{ id: string }
 export async function setMedicineActive(id: string, active: boolean): Promise<void> {
   await requireRole("admin", "pharmacist");
   const supabase = await createClient();
-  const { error } = await supabase.from("medicines").update({ is_active: active }).eq("id", id);
+  const { error } = await supabase.rpc("set_medicine_active", { p_id: id, p_active: active });
   if (error) throw new Error(translateDbError(error.message));
   revalidatePath("/admin/obat");
   revalidatePath(`/admin/obat/${id}`);

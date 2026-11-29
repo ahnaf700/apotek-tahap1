@@ -10,6 +10,10 @@ describe("translateDbError", () => {
     ["NOTE_REQUIRED", "Catatan wajib diisi"],
     ["FORBIDDEN", "Anda tidak berhak melakukan tindakan ini"],
     ["INVALID_DAYS", "Jumlah hari tidak valid"],
+    ["BATCH_NOT_EXPIRED", "Batch belum kedaluwarsa"],
+    ["BASE_UNIT_REQUIRED", "Satuan dasar harus ada di daftar satuan dengan isi 1"],
+    ["UNIT_FACTOR_LOCKED", "Isi satuan tidak bisa diubah setelah obat memiliki batch"],
+    ["phone_format", "Format nomor HP tidak valid"],
     ["BASE_UNIT_LOCKED", "Satuan dasar tidak bisa diganti setelah obat memiliki batch"],
   ])("menerjemahkan %s", (code, text) => {
     expect(translateDbError(code)).toContain(text);

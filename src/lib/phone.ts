@@ -8,6 +8,8 @@ export function normalizePhone(input: string): string {
   let digits = raw.replace(/\D/g, "");
   if (digits.startsWith("0")) digits = "62" + digits.slice(1);
   if (!digits.startsWith("62")) throw new Error(INVALID);
+  // "+62 0812…" / "+62 (0)812…": angka 0 setelah kode negara tidak ada di nomor internasional.
+  if (digits.startsWith("620")) digits = "62" + digits.slice(3);
 
   const national = digits.length - 2;
   if (national < 9 || national > 13) throw new Error(INVALID);

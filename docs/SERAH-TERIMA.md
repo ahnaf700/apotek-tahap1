@@ -7,10 +7,15 @@ Keputusan dan temuan selama pengerjaan: `docs/LEDGER-tahap-1.md` (bahasa Inggris
 
 | Bagian | Bukti |
 |---|---|
-| Skema, fungsi stok FEFO, RLS, audit, kedaluwarsa, save_medicine | 155 pemeriksaan database lokal lulus (`python3 supabase/tests/run.py`) |
+| Skema, fungsi stok FEFO, RLS, audit, kedaluwarsa, save_medicine | 180 pemeriksaan database lokal lulus (`python3 supabase/tests/run.py`) |
 | Penguncian baris (penjualan ganda unit terakhir) | 2 tes `@integration`; sudah diuji dengan merusak penguncian dengan sengaja (tes gagal), lalu dipulihkan |
-| Logika aplikasi (nomor HP, akses, validasi, satuan, galat, staf, audit) | 78 tes TypeScript lulus; `tsc` bersih; `next build` berhasil |
+| Logika aplikasi (nomor HP, akses, validasi, satuan, galat, staf, audit) | 108 tes TypeScript lulus; `tsc` bersih; `next build` berhasil |
 | **Database asli** (Supabase `rdlzdxdjoukhbpnnqdvi`) | Migrasi 0001–0005 diterapkan; struktur diperiksa (semua tabel RLS, tamu tanpa akses tabel/fungsi, klien tanpa tulis langsung ke batch/buku besar/audit); 40 pemeriksaan perilaku lulus di database asli (FEFO 10/5, batch kedaluwarsa dilewati, pasien/kasir/tamu ditolak, buku besar & audit tidak bisa diubah, audit harga dengan pelaku, tanggal Jakarta). Semua data uji dibatalkan (database kosong). |
+
+## Setelah peninjauan independen (T1-3)
+
+13 temuan dinilai ulang; lihat `docs/laporan/T1-3-tanggapan.md`. Perbaikan ada di migrasi `0006_review_fixes.sql`, **belum diterapkan ke database asli**
+(menunggu pemilik mengganti file aplikasi lalu menyetujui). Dua temuan sengaja ditunda ke rencana Tahap 2: kasir mengurangi stok tanpa catatan penjualan (#1) dan kasir melihat harga beli (#7).
 
 ## Belum dibuktikan
 
