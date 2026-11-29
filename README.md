@@ -70,7 +70,7 @@ Uji pemulihan sekali sebelum dipakai sungguhan.
 - [ ] Koreksi satu batch dengan catatan; coba tanpa catatan (harus ditolak).
 - [ ] `/admin/stok/kedaluwarsa`: batch muncul di tab yang benar.
 - [ ] Nomor HP dengan format berbeda (`0812…`, `+62 812…`) untuk akun yang sama dianggap duplikat.
-- [ ] Jalankan tes `@integration` terhadap database yang sama untuk memastikan penguncian FEFO bekerja.
+- [ ] **Jangan** jalankan tes `@integration` terhadap database produksi: tes itu menulis obat dan pergerakan stok uji, dan buku besar sengaja tidak bisa dihapus, jadi data ujinya akan menetap. Jalankan hanya terhadap database lokal (`python3 supabase/tests/run.py --serve`) atau proyek Supabase khusus uji.
 
 ## Batasan Tahap 1 yang perlu diketahui
 

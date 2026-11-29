@@ -15,7 +15,7 @@ Keputusan dan temuan selama pengerjaan: `docs/LEDGER-tahap-1.md` (bahasa Inggris
 ## Belum dibuktikan
 
 - Halaman web belum pernah dijalankan terhadap Supabase asli (login, klik-klik form). Hanya bisa dicek bahwa semuanya terbangun dan pengalihan rute untuk tamu bekerja.
-- Tes konkurensi belum dijalankan terhadap database asli (hanya terhadap Postgres lokal).
+- Tes konkurensi belum dijalankan terhadap database asli (hanya terhadap Postgres lokal). Jangan dijalankan di produksi: tes itu meninggalkan data uji yang tidak bisa dihapus (buku besar kekal). Pakai proyek uji terpisah.
 - Adaptor pembuat staf ke Supabase Auth (kode galat `email_exists`, `23505`) belum diuji.
 - Alur CI GitHub belum pernah berjalan.
 - Pembuatan admin pertama, hosting aplikasi, dan cadangan belum dilakukan.
