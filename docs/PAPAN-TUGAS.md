@@ -11,6 +11,7 @@ Aturan lengkap: `AGENTS.md`. Perbarui baris Anda sendiri saja, lalu commit.
 | T1-2 | Uji klik-klik di komputer pemilik terhadap database asli (daftar periksa README) | dikerjakan \| pemilik \| - | - | Temuan #1 sudah diperbaiki (judul kolom satuan). Lanjutkan: batch, koreksi, kedaluwarsa, audit |
 | T1-3 | Peninjauan kode stok dan keamanan oleh agen independen (hanya membaca, ikuti `docs/PANDUAN-PENINJAU.md`) | siap | tidak mengubah kode | Hasil: laporan temuan |
 | T1-4 | Pembersihan data uji sebelum stok sungguhan (hapus tabel + terapkan ulang 0001–0005) | terblokir: setelah T1-2 selesai, perlu konfirmasi pemilik | - | Merusak; hanya dengan persetujuan pemilik |
+| T1-6 | Riwayat stok di halaman obat + ringkasan audit satuan yang jelas (temuan uji nyata #2) | selesai, menunggu tinjauan | `src/lib/stock/format.ts`, `src/lib/audit/summary.ts`, `src/app/admin/obat/[id]/page.tsx` | 83 tes lulus, tsc dan build ok. Belum diklik terhadap database asli: periksa bagian "Riwayat stok" di halaman obat |
 | T1-5 | Hosting aplikasi web | terblokir: keputusan pemilik (syarat paket gratis untuk usaha) | `README.md`, `.github/` | - |
 
 ## Tahap 2 (kasir / POS) dan seterusnya

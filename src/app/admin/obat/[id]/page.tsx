@@ -4,7 +4,7 @@ import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { MedicineForm, type MedicineFormInitial } from "../medicine-form";
 import { setMedicineActive } from "../actions";
-import { formatStock } from "@/lib/stock/format";
+import { formatStock, movementReasonLabel, signedStock } from "@/lib/stock/format";
 import { AdjustForm, ReceiveForm } from "./stock-forms";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -41,6 +41,23 @@ export default async function ObatDetailPage({ params }: { params: Promise<{ id:
   const batches = (batchRows ?? []) as {
     id: string; batch_number: string; expiry_date: string; stock_qty: number; reserved_qty: number; cost_price_per_base: number | null;
   }[];
+  const { data: moveRows } = await supabase
+    .from("stock_movements")
+    .select("id, delta, reason, note, actor_id, created_at, medicine_batches(batch_number)")
+    .eq("medicine_id", id)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  const moves = (moveRows ?? []) as unknown as {
+    id: string; delta: number; reason: string; note: string | null; actor_id: string | null; created_at: string;
+    medicine_batches: { batch_number: string } | null;
+  }[];
+  const actorIds = [...new Set(moves.map((x) => x.actor_id).filter((x): x is string => !!x))];
+  const actorNames = new Map<string, string>();
+  if (actorIds.length) {
+    const { data: ps } = await supabase.from("profiles").select("id, name").in("id", actorIds);
+    (ps ?? []).forEach((p) => actorNames.set(p.id, p.name));
+  }
+  const when = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" });
   const unitDefs = (m.medicine_units as { unit_name: string; factor_to_base: number }[]).map((u) => ({ name: u.unit_name, factor: u.factor_to_base }));
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
   const totalSellable = batches.filter((b) => b.expiry_date >= today).reduce((n, b) => n + b.stock_qty - b.reserved_qty, 0);
@@ -80,6 +97,24 @@ export default async function ObatDetailPage({ params }: { params: Promise<{ id:
           {batches.length === 0 && <tr><td colSpan={5}>Belum ada batch.</td></tr>}
         </tbody>
       </table>
+      <h3>Riwayat stok</h3>
+      <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: "1rem" }}>
+        <thead><tr><th align="left">Waktu</th><th align="left">Batch</th><th align="left">Perubahan</th><th align="left">Alasan</th><th align="left">Catatan</th><th align="left">Pelaku</th></tr></thead>
+        <tbody>
+          {moves.map((x) => (
+            <tr key={x.id} style={{ borderTop: "1px solid #8884" }}>
+              <td>{when.format(new Date(x.created_at))}</td>
+              <td>{x.medicine_batches?.batch_number ?? "-"}</td>
+              <td>{signedStock(x.delta, unitDefs)}</td>
+              <td>{movementReasonLabel(x.reason)}</td>
+              <td>{x.note ?? "-"}</td>
+              <td>{x.actor_id ? actorNames.get(x.actor_id) ?? "(tidak dikenal)" : "Sistem"}</td>
+            </tr>
+          ))}
+          {moves.length === 0 && <tr><td colSpan={6}>Belum ada pergerakan stok.</td></tr>}
+        </tbody>
+      </table>
+      <p style={{ fontSize: ".85rem" }}>50 pergerakan terakhir. Catatan ini tidak bisa diubah atau dihapus.</p>
       <h3>Stok masuk</h3>
       <ReceiveForm medicineId={m.id} units={initial.units.map((u) => u.unitName)} />
       <h3>Koreksi stok</h3>

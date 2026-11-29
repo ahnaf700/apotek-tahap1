@@ -6,6 +6,10 @@ const label = (r: Row) => String(r?.name ?? r?.unit_name ?? r?.id ?? "?");
 
 /** Ringkasan satu baris untuk halaman audit. */
 export function summarizeChange(action: string, before: Row, after: Row): string {
+  const unit = (after ?? before) && "unit_name" in ((after ?? before) as object) ? (after ?? before) : null;
+  if (action === "INSERT" && unit && "price" in unit) {
+    return `dibuat: ${unit.unit_name} (isi ${unit.factor_to_base}, harga ${unit.price})`;
+  }
   if (action === "INSERT") return `dibuat: ${label(after)}`;
   if (action === "DELETE") return `dihapus: ${label(before)}`;
   const keys = new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})]);
@@ -16,5 +20,6 @@ export function summarizeChange(action: string, before: Row, after: Row): string
     const b = after?.[k];
     if (JSON.stringify(a) !== JSON.stringify(b)) parts.push(`${k}: ${show(a)} → ${show(b)}`);
   }
-  return parts.join("; ");
+  const diff = parts.join("; ");
+  return unit && diff ? `${unit.unit_name} — ${diff}` : diff;
 }

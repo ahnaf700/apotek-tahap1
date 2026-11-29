@@ -37,3 +37,27 @@ describe("unitCostToBase", () => {
     expect(unitCostToBase(100, 3)).toBe(33.3333);
   });
 });
+
+import { movementReasonLabel, signedStock } from "./format";
+
+describe("movementReasonLabel", () => {
+  it("memberi label bahasa Indonesia", () => {
+    expect(movementReasonLabel("receive")).toBe("Stok masuk");
+    expect(movementReasonLabel("sale")).toBe("Penjualan");
+    expect(movementReasonLabel("return")).toBe("Retur");
+    expect(movementReasonLabel("adjustment")).toBe("Koreksi");
+    expect(movementReasonLabel("writeoff_expired")).toBe("Buang kedaluwarsa");
+  });
+  it("alasan tak dikenal ditampilkan apa adanya", () => {
+    expect(movementReasonLabel("lainnya")).toBe("lainnya");
+  });
+});
+
+describe("signedStock", () => {
+  const u = [{ name: "strip", factor: 10 }, { name: "tablet", factor: 1 }];
+  it("tanda + untuk masuk, − untuk keluar", () => {
+    expect(signedStock(11, u)).toBe("+1 strip 1 tablet");
+    expect(signedStock(-3, u)).toBe("−3 tablet");
+    expect(signedStock(-20, u)).toBe("−2 strip");
+  });
+});

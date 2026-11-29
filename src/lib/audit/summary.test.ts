@@ -22,3 +22,14 @@ describe("summarizeChange", () => {
     expect(summarizeChange("UPDATE", { created_at: "a", x: 1 }, { created_at: "b", x: 2 })).toBe("x: 1 → 2");
   });
 });
+
+describe("summarizeChange untuk satuan/harga", () => {
+  it("INSERT satuan menampilkan isi dan harga, bukan hanya nama", () => {
+    expect(summarizeChange("INSERT", null, { id: "1", unit_name: "strip", factor_to_base: 10, price: 9000, medicine_id: "m" }))
+      .toBe("dibuat: strip (isi 10, harga 9000)");
+  });
+  it("UPDATE satuan menyebut satuan yang berubah", () => {
+    expect(summarizeChange("UPDATE", { unit_name: "strip", price: 9000, id: "1" }, { unit_name: "strip", price: 1500, id: "1" }))
+      .toBe("strip — price: 9000 → 1500");
+  });
+});

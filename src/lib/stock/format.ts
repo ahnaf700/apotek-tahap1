@@ -22,3 +22,20 @@ export function formatStock(qtyBase: number, units: UnitDef[]): string {
 export function unitCostToBase(costPerUnit: number, factor: number): number {
   return Math.round((costPerUnit / factor) * 10_000) / 10_000;
 }
+
+const REASON_LABELS: Record<string, string> = {
+  receive: "Stok masuk",
+  sale: "Penjualan",
+  return: "Retur",
+  adjustment: "Koreksi",
+  writeoff_expired: "Buang kedaluwarsa",
+};
+
+export function movementReasonLabel(reason: string): string {
+  return REASON_LABELS[reason] ?? reason;
+}
+
+/** Perubahan stok bertanda, mis. +1 strip 1 tablet atau −3 tablet. */
+export function signedStock(delta: number, units: UnitDef[]): string {
+  return `${delta < 0 ? "−" : "+"}${formatStock(Math.abs(delta), units)}`;
+}
