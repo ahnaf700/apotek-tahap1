@@ -22,6 +22,12 @@ npx next build                     # dengan 3 variabel dummy, lihat README
 
 Tes ditulis lebih dulu dan harus terlihat gagal dulu, baru kodenya.
 
+## Kebiasaan kerja
+
+- **Bug:** cari akar masalahnya dan buktikan dengan tes yang gagal sebelum memperbaiki. Jangan menambal gejala atau mencoba perbaikan acak.
+- **Klaim:** jangan menulis "sudah berfungsi/aman" tanpa menjalankan sesuatu dan membaca hasilnya. Tulis apa yang diuji dan apa yang tidak.
+- **Peninjau:** ikuti `docs/PANDUAN-PENINJAU.md`. Tugas yang menyentuh stok atau hak akses wajib ditinjau agen lain.
+
 ## Titik bentrok yang harus dihormati
 
 - **Migrasi database:** `supabase/migrations/0001`–`0005` sudah diterapkan di database asli dan **tidak boleh diedit**. Perubahan = berkas baru bernomor berikutnya. Nomor **dipesan di papan tugas** sebelum dipakai; dua agen tidak boleh memakai nomor yang sama.

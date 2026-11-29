@@ -9,7 +9,7 @@ Aturan lengkap: `AGENTS.md`. Perbarui baris Anda sendiri saja, lalu commit.
 |---|---|---|---|---|
 | T1-1 | Task 1–9 rencana Tahap 1 | digabung | (selesai) | 155 pemeriksaan DB, 78 tes TS, diterapkan ke database asli (0001–0005) |
 | T1-2 | Uji klik-klik di komputer pemilik terhadap database asli (daftar periksa README) | dikerjakan \| pemilik \| - | - | Temuan #1 sudah diperbaiki (judul kolom satuan). Lanjutkan: batch, koreksi, kedaluwarsa, audit |
-| T1-3 | Peninjauan kode stok dan keamanan oleh agen independen (hanya membaca, tugas di percakapan sebelumnya) | siap | tidak mengubah kode | Hasil: laporan temuan |
+| T1-3 | Peninjauan kode stok dan keamanan oleh agen independen (hanya membaca, ikuti `docs/PANDUAN-PENINJAU.md`) | siap | tidak mengubah kode | Hasil: laporan temuan |
 | T1-4 | Pembersihan data uji sebelum stok sungguhan (hapus tabel + terapkan ulang 0001–0005) | terblokir: setelah T1-2 selesai, perlu konfirmasi pemilik | - | Merusak; hanya dengan persetujuan pemilik |
 | T1-5 | Hosting aplikasi web | terblokir: keputusan pemilik (syarat paket gratis untuk usaha) | `README.md`, `.github/` | - |
 
