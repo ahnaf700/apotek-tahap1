@@ -20,6 +20,8 @@ Aturan lengkap: `AGENTS.md`. Perbarui baris Anda sendiri saja, lalu commit.
 | ID | Tugas | Status | Berkas yang boleh disentuh | Catatan |
 |---|---|---|---|---|
 | T2-0 | Tulis rencana Tahap 2 yang dipecah menjadi tugas-tugas independen | siap | `docs/superpowers/plans/` | Tanpa ini agen lain tidak punya tugas yang aman diparalelkan. Keluaran: tugas dengan antarmuka, berkas, dan nomor migrasi yang jelas |
+| T2-IMP | Impor produk dan stok awal dari CSV. Spesifikasi: `docs/tugas/T2-IMP.md` | siap | `src/lib/import/**`, `src/app/admin/impor/**`, `docs/contoh/` | Tidak butuh migrasi; tugas independen |
+| T2-PEMBELIAN | Pemasok dan penerimaan barang (faktur). Spesifikasi: `docs/tugas/T2-PEMBELIAN.md` | siap | `supabase/migrations/0007_purchasing.sql`, `supabase/tests/purchasing.test.sql`, `src/lib/purchasing/**`, `src/app/admin/pembelian/**`, `src/app/admin/pemasok/**` | Wajib ditinjau agen lain sebelum digabung (menyentuh stok) |
 | T2-0a | **Syarat wajib untuk T2-0 (dari peninjauan #1, #7):** `complete_sale` atomik (FEFO + catatan penjualan + pembayaran) sebagai satu-satunya jalur kasir mengurangi stok; cabut `EXECUTE` `consume_fefo` dari `authenticated`; kasir membaca stok lewat view/fungsi **tanpa harga beli**; jangan buat akun kasir sebelum ini selesai | terblokir: T2-0 | - | - |
 | T2-* | (diisi setelah T2-0) | terblokir: T2-0 | - | - |
 
@@ -27,4 +29,6 @@ Aturan lengkap: `AGENTS.md`. Perbarui baris Anda sendiri saja, lalu commit.
 
 | Nomor | Dipesan oleh | Untuk |
 |---|---|---|
-| 0006 | (kosong) | |
+| 0006 | pembangun utama | perbaikan hasil peninjauan T1-3 (belum diterapkan ke DB asli) |
+| 0007 | T2-PEMBELIAN | pemasok dan penerimaan barang |
+| 0008 | pembangun utama | penjualan/POS (`complete_sale`) |
