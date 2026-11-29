@@ -3,6 +3,10 @@
 Database, login berperan, manajemen obat dan batch dengan stok FEFO, peringatan kedaluwarsa, staf, dan audit.
 Rencana dan desain lengkap: `docs/superpowers/plans/2026-11-28-tahap-1-fondasi.md`.
 
+## Bekerja dengan lebih dari satu agen
+
+Baca `AGENTS.md` dan `docs/PAPAN-TUGAS.md`. Keadaan proyek tersimpan di repo, jadi agen mana pun bisa melanjutkan.
+
 ## Isi
 
 | Bagian | Lokasi |
