@@ -93,7 +93,7 @@ export function PurchaseForm({ suppliers, medicines, today }: { suppliers: Suppl
           </fieldset>
         );
       })}
-      <button type="button" disabled={items.length >= 100} onClick={() => setItems((previous) => [...previous, emptyItem()])}>Tambah baris barang</button>
+      <button type="button" onClick={() => setItems((previous) => [...previous, emptyItem()])}>Tambah baris barang</button>
       {error && <p role="alert">{error}</p>}
       <button type="submit" disabled={saving || suppliers.length === 0 || medicines.length === 0}>{saving ? "Menyimpan…" : "Simpan faktur dan terima stok"}</button>
       {(suppliers.length === 0 || medicines.length === 0) && <p>Tambahkan pemasok dan obat terlebih dahulu sebelum mencatat penerimaan.</p>}

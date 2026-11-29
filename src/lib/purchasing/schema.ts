@@ -26,7 +26,7 @@ export const purchaseInputSchema = z.object({
   invoiceNumber: z.string().trim().min(1, "Nomor faktur wajib diisi").max(100, "Nomor faktur maksimal 100 karakter"),
   receivedOn: isoDate,
   note: z.string().trim().max(2000, "Catatan maksimal 2.000 karakter").optional(),
-  items: z.array(purchaseItemSchema).min(1, "Faktur harus memiliki minimal satu barang").max(100, "Maksimal 100 baris per faktur"),
+  items: z.array(purchaseItemSchema).min(1, "Faktur harus memiliki minimal satu barang"),
 });
 
 export type PurchaseInput = z.input<typeof purchaseInputSchema>;
