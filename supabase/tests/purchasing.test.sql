@@ -64,6 +64,7 @@ select t.eq((select count(*) from purchase_receipt_items)::int, 3, 'faktur menyi
 select t.eq((select count(*) from stock_movements where reason='receive')::int, 3, 'tiga item memanggil receive_stock');
 select t.eq((select count(distinct batch_id) from purchase_receipt_items)::int, 3, 'setiap item menyimpan batch_id');
 select t.eq((select count(*) from stock_movements where actor_id=t.pu(2))::int, 3, 'pelaku apoteker tercatat pada buku besar');
+select t.eq((select created_by from purchase_receipts where id=(select id from purchase_id)), t.pu(2), 'pelaku penerimaan tercatat pada faktur');
 select t.eq((select stock_qty from medicine_batches where medicine_id=t.pm(1) and batch_number='P-A'), 4, 'stok batch pertama bertambah');
 select t.throws($$select receive_purchase((select id from suppliers limit 1), 'FAK-001', t.ptoday(), null,
   jsonb_build_array(jsonb_build_object('medicine_id',t.pm(1),'batch_number','DUP','expiry_date',t.ptoday()+90,'qty_base',1,'cost_per_base',1)))$$,
@@ -75,7 +76,7 @@ select t.throws($$select receive_purchase((select id from suppliers limit 1), 'K
   'FORBIDDEN', 'kasir tidak boleh membuat penerimaan');
 select t.throws($$select save_supplier(null, 'Dilarang kasir', null, null, null)$$,
   'FORBIDDEN', 'kasir tidak boleh menyimpan pemasok');
-select t.throws($$select count(*) from purchase_receipts$$, 'permission denied', 'kasir tidak memiliki SELECT langsung');
+select t.eq((select count(*)::int from purchase_receipts), 0, 'kasir tidak bisa membaca faktur karena RLS');
 select t.logout();
 select t.login(t.pu(4));
 select t.throws($$select receive_purchase((select id from suppliers limit 1), 'PAT', t.ptoday(), null, '[]'::jsonb)$$,
@@ -89,6 +90,9 @@ select t.logout();
 select t.logout();
 select t.throws(format('update purchase_receipts set note = %L where id = (select id from purchase_id)', 'ubah'),
   'IMMUTABLE', 'faktur tidak bisa diubah');
+select t.throws('delete from purchase_receipts', 'IMMUTABLE', 'faktur tidak bisa dihapus');
+select t.throws('truncate purchase_receipts', 'IMMUTABLE', 'faktur tidak bisa di-TRUNCATE');
+select t.throws('update purchase_receipt_items set qty_base = qty_base + 1', 'IMMUTABLE', 'item faktur tidak bisa diubah');
 select t.throws('delete from purchase_receipt_items', 'IMMUTABLE', 'item faktur tidak bisa dihapus');
 select t.logout();
 select t.throws('truncate purchase_receipt_items', 'IMMUTABLE', 'item faktur tidak bisa di-TRUNCATE');

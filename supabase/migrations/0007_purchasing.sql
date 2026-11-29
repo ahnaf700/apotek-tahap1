@@ -123,13 +123,12 @@ begin
   if not exists (select 1 from suppliers s where s.id = p_supplier_id and s.is_active) then
     raise exception 'SUPPLIER_NOT_FOUND';
   end if;
-  if v_invoice = '' or p_received_on is null
+  if v_invoice = '' or p_received_on is null or not isfinite(p_received_on)
      or p_received_on > (now() at time zone 'Asia/Jakarta')::date then
     raise exception 'INVALID_DATE';
   end if;
-  if jsonb_typeof(p_items) is distinct from 'array' or jsonb_array_length(p_items) = 0 then
-    raise exception 'ITEMS_REQUIRED';
-  end if;
+  if jsonb_typeof(p_items) is distinct from 'array' then raise exception 'ITEMS_REQUIRED'; end if;
+  if jsonb_array_length(p_items) = 0 then raise exception 'ITEMS_REQUIRED'; end if;
   if exists (select 1 from purchase_receipts r where r.supplier_id = p_supplier_id and r.invoice_number = v_invoice) then
     raise exception 'DUPLICATE_INVOICE';
   end if;
@@ -152,7 +151,8 @@ begin
     exception when others then
       raise exception 'INVALID_DATE';
     end;
-    if v_batch_number = '' or v_expiry_date is null or v_expiry_date < (now() at time zone 'Asia/Jakarta')::date then
+    if v_batch_number = '' or v_expiry_date is null or not isfinite(v_expiry_date)
+       or v_expiry_date < (now() at time zone 'Asia/Jakarta')::date then
       raise exception 'INVALID_DATE';
     end if;
     if v_qty is null or v_qty <= 0 or trunc(v_qty) <> v_qty or v_qty > 2000000000 then
