@@ -26,10 +26,17 @@ python3 supabase/tests/run.py --serve &   # mencetak DATABASE_URL
 DATABASE_URL=... npm run test:integration
 ```
 
+## Status proyek Supabase apotek
+
+- Proyek: `apotek`, ID `rdlzdxdjoukhbpnnqdvi`, wilayah Singapura, paket Free.
+- URL: `https://rdlzdxdjoukhbpnnqdvi.supabase.co`
+- Migrasi `0001`–`0005` sudah diterapkan dan diperiksa di database asli (lihat `docs/SERAH-TERIMA.md`).
+- Kunci publik (`sb_publishable_…`) boleh dipakai di browser; **kunci service tidak pernah** dibagikan atau ditaruh di repo.
+
 ## Memasang di produksi
 
 1. **Buat proyek Supabase baru khusus apotek** (wilayah Singapura `ap-southeast-1`). Jangan pakai proyek aplikasi lain.
-2. **Terapkan migrasi** `0001` → `0004` berurutan (SQL Editor Supabase atau `supabase db push`).
+2. **Terapkan migrasi** `0001` → `0005` berurutan (SQL Editor Supabase atau `supabase db push`).
 3. **Auth → Providers → Email:** matikan pendaftaran mandiri (*Allow new users to sign up* = off) dan matikan konfirmasi email.
 4. **Variabel lingkungan di Vercel:**
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, dan `SUPABASE_SERVICE_ROLE_KEY`.
