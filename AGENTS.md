@@ -1,7 +1,7 @@
 # Aturan untuk setiap agen (Claude, Antigravity, atau lainnya)
 
 Proyek: sistem apotek (POS + website pasien). Bahasa antarmuka dan pesan galat: Indonesia.
-Sebelum mengerjakan apa pun, baca berurutan: `docs/SERAH-TERIMA.md`, `docs/PAPAN-TUGAS.md`, lalu rencana tahap yang relevan di `docs/superpowers/plans/`.
+Sebelum mengerjakan apa pun, baca berurutan: `docs/SERAH-TERIMA.md`, `docs/PAPAN-TUGAS.md`, desain di `docs/superpowers/specs/2026-11-28-desain-sistem-apotek.md` (keputusan yang sudah disetujui pemilik), PRD asli `docs/PRD-asli.md`, lalu rencana tahap yang relevan di `docs/superpowers/plans/`. Percakapan sebelumnya tidak bisa Anda baca; hanya isi repo ini yang menjadi sumber kebenaran.
 
 ## Estafet (agen bisa berhenti kapan saja karena kuota habis)
 
