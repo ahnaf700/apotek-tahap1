@@ -75,12 +75,23 @@ export function MedicineForm({ initial }: { initial?: MedicineFormInitial }) {
 
       <fieldset>
         <legend>Satuan jual (harga sudah termasuk pajak)</legend>
+        <p style={{ fontSize: ".85rem", marginTop: 0 }}>
+          Contoh: satuan dasar <b>tablet</b> berisi <b>1</b>; satuan <b>strip</b> yang isinya 10 tablet berisi <b>10</b>.
+          Satuan dasar selalu berisi 1.
+        </p>
+        <div className="unit-row unit-head" aria-hidden="true">
+          <span>Nama satuan</span>
+          <span>Isi (dalam satuan dasar)</span>
+          <span>Harga jual (Rp)</span>
+          <span>Default</span>
+          <span />
+        </div>
         {units.map((u, i) => (
-          <div key={i} style={{ display: "flex", gap: ".5rem", marginBottom: ".5rem", flexWrap: "wrap" }}>
+          <div key={i} className="unit-row">
             <input aria-label="Nama satuan" placeholder="strip" value={u.unitName} readOnly={u.saved} onChange={(e) => setUnit(i, { unitName: e.target.value })} />
             <input aria-label="Isi dalam satuan dasar" type="number" min={1} step={1} value={u.factorToBase} onChange={(e) => setUnit(i, { factorToBase: e.target.value })} />
             <input aria-label="Harga" type="number" min={0} step="0.01" value={u.price} onChange={(e) => setUnit(i, { price: e.target.value })} />
-            <label><input type="radio" name="default" checked={u.isDefault} onChange={() => setUnits((rows) => rows.map((r, j) => ({ ...r, isDefault: j === i })))} /> default</label>
+            <label className="unit-default"><input type="radio" name="default" checked={u.isDefault} onChange={() => setUnits((rows) => rows.map((r, j) => ({ ...r, isDefault: j === i })))} /> Ya</label>
             {!u.saved && units.length > 1 && <button type="button" onClick={() => setUnits((rows) => rows.filter((_, j) => j !== i))}>Hapus</button>}
           </div>
         ))}
